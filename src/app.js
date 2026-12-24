@@ -56,7 +56,7 @@ function csv(all){const l=(all?S.entries:inMonth(ym)).slice().sort((a,b)=>a.date
 function entry(x,preset){let type=x?x.type:'out',a=x?String(x.amt/100):'',every=false;const last=t=>{for(let i=S.entries.length-1;i>=0;i--)if(S.entries[i].type===t)return S.entries[i].cat;return cats(t)[0][0]};let c=x?x.cat:preset||last(type);
   openD(`<form id="ef" class="entry"><div class="lz-seg"><button type="button" data-ty="out">Spent</button><button type="button" data-ty="in">Got money</button></div><p class="amt" id="av" aria-live="polite"></p><div class="cg" id="cg"></div>
   <div class="kp">${['1','2','3','4','5','6','7','8','9','.','0','<'].map(k=>`<button type="button" data-n="${k}" aria-label="${k==='<'?'Delete last number':k==='.'?'Point':k}">${k==='<'?icon('backspace'):k}</button>`).join('')}</div>
-  <input class="lz-input" id="en" maxlength="80" placeholder="Note (optional)" aria-label="Note" value="${esc(x?x.note:'')}" autocomplete="off" enterkeyhint="done"><div class="row"><input class="lz-input" id="ed" type="date" aria-label="Date" max="${today()}" value="${x?x.date:today()}">${x?'':`<button type="button" class="lz-btn ev1" id="ee" aria-pressed="false">${icon('repeat')}Every month</button>`}</div>
+  <input class="lz-input" id="en" maxlength="80" placeholder="Note (optional)" aria-label="Note" value="${esc(x?x.note:'')}" autocomplete="off" enterkeyhint="done"><div class="row">${WHEN.date('ed',x?x.date:today(),'Date',{max:today()})}${x?'':`<button type="button" class="lz-btn ev1" id="ee" aria-pressed="false">${icon('repeat')}Every month</button>`}</div>
   <p class="err" id="er" role="alert"></p><div class="act">${x?'<button type="button" class="lz-btn danger" id="dx">Delete</button>':''}<button type="button" class="lz-btn" data-close>Cancel</button><button class="lz-btn main">Save</button></div></form>`,x?'Edit entry':'Add entry');
   const show=()=>{const[i,d]=(a||'0').split('.');$('#av').textContent='₹'+Number(i).toLocaleString('en-IN')+(d===undefined?'':'.'+d)};
   const grid=()=>{if(!cats(type).some(y=>y[0]===c))c=x&&x.type===type?cats(type)[cats(type).length-1][0]:cats(type)[0][0];$('#cg').innerHTML=cats(type).map(y=>`<button type="button" data-c="${y[0]}" aria-pressed="${y[0]===c}">${icon(y[2])}<span>${esc(y[1])}</span></button>`).join('')+`<button type="button" data-newcat>${PLUS}<span>New</span></button>`;dlg.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===type))};
@@ -74,7 +74,7 @@ function entry(x,preset){let type=x?x.type:'out',a=x?String(x.amt/100):'',every=
     if(every)S.rep.push({id:uid(),type,amt,cat:c,note:o.note,day:+dt.slice(8),next:nextOn(dt,+dt.slice(8))});
     ym=dt.slice(0,7);if(every)roll();save();closeD();ask();squish=true;
     const left=S.budget-sum(inMonth(ym),'out');speak(x?'Changed!':type==='in'?'Money in! Nice.':S.budget&&ym===today().slice(0,7)?(left>=0?`Noted! ${rs(left)} left.`:'Noted! You are over budget.'):'Noted!');buzz();render()};
-  return{fill(s){a=s.a;show();$('#en').value=s.note;$('#ed').value=s.date;every=s.every;if($('#ee'))$('#ee').setAttribute('aria-pressed',every)}}}
+  return{fill(s){a=s.a;show();$('#en').value=s.note;WHEN.set('ed',s.date);every=s.every;if($('#ee'))$('#ee').setAttribute('aria-pressed',every)}}}
 function newCat(type,back){let i='tag';openD(`<h2>New category</h2><form id="nf"><div class="f"><label for="nn">Name</label><input class="lz-input" id="nn" maxlength="20" autocomplete="off"></div><div class="f"><p>Icon</p><div class="lz-card ig">${Object.keys(ICONS).map(k=>`<button type="button" data-i="${k}" aria-label="${ICONS[k][0]}" aria-pressed="${k===i}">${icon(k)}</button>`).join('')}</div></div><p class="err" id="ne" role="alert"></p><div class="act"><button type="button" class="lz-btn" id="nb">Back</button><button class="lz-btn main">Save</button></div></form>`);
   const ret=id=>{const h=entry(back.x,back.x?undefined:id);if(type==='in'||back.x)$(`[data-ty="${type}"]`).click();if(id)$(`[data-c="${id}"]`).click();h.fill(back)};
   $('#nb').onclick=()=>ret();dlg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{i=b.dataset.i;dlg.querySelectorAll('[data-i]').forEach(y=>y.setAttribute('aria-pressed',y===b))});
@@ -90,7 +90,7 @@ function catList(id){const l=inMonth(ym).filter(e=>e.type==='out'&&(id==='?'?!ca
   dlg.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>entry(S.entries.find(e=>e.id===b.dataset.e)));
   if(own)sure($('#cx'),'Tap again. Its entries move to Other',()=>{S.cats=S.cats.filter(y=>y!==own);[...S.entries,...S.rep].forEach(e=>{if(e.cat===id)e.cat='other'});save();closeD();render()})}
 
-const APP={id:'money',key:'lz-money',name:'Money',version:'1.0',hold:'coin',lines:['Every rupee counts!','Small savings add up.'],
+const APP={id:'money',key:'lz-money',name:'Money',version:'1.1',hold:'coin',lines:['Every rupee counts!','Small savings add up.'],
   tabs:{money:['Money','What you spend and get',vMoney],month:['Month','',vMonth]},
   remind:['Evening reminder','Only on days you added nothing','21:00'],start:roll,add:()=>entry(),
   back(){if(q&&tab==='money'){q='';render();return true}return false},
