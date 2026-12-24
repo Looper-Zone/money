@@ -1,5 +1,5 @@
 /* Looper Zone shared frame v1: storage, themes, cat banner, tabs, settings, backup, sheets.
-   Load after cat.js and icons.js. The app file then defines: APP, EMPTY(), clean(o), alarms(), and calls boot(). */
+   APP.tabs: id:[title, line under it, view function, true for a page with a back button]. Load after cat.js and icons.js. The app file then defines: APP, EMPTY(), clean(o), alarms(), and calls boot(). */
 const $=s=>document.querySelector(s),SITE='https://looper-zone.github.io/',app=window.Android,view=$('#view'),dlg=$('#dlg');
 const D=['S','M','T','W','T','F','S'],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -35,10 +35,10 @@ function speak(t){say=t;clearTimeout(sayT);sayT=setTimeout(()=>{say='';if(tab!==
 function stage(mood,big,text){const cat=S.set.show,h=`<div class="lz-stage ${squish?'squish':''} ${cat?'':'nocat'}">${mood===2&&cat?Array.from({length:14},(_,i)=>`<i class="lz-paper" style="left:${i*7.2+1}%;background:${['#ffd04a','#ff8f8f','#8fd3ff','#7fe0b8'][i%4]};animation-delay:${(i*.37%1.6).toFixed(2)}s"></i>`).join(''):''}<p><b>${esc(big)}</b><span>${esc(say||text)}</span></p>${cat?`<button data-cat aria-label="Pat ${esc(catName())}">${catSVG(mood,THEMES[S.set.theme].slice(7,10),'',APP.hold)}</button>`:''}</div>`;squish=false;return h}
 
 function render(){const T=APP.tabs[tab]||['Settings','',vSettings];
-  $('#ttl').textContent=T[0];$('#sum').textContent=T[1];$('#sum').hidden=!T[1];$('#back').hidden=tab!=='settings';$('#menu').hidden=$('#tabs').hidden=tab==='settings';document.body.classList.toggle('nonav',tab==='settings');
+  const sub=tab==='settings'||!!T[3];$('#ttl').textContent=T[0];$('#sum').textContent=T[1];$('#sum').hidden=!T[1];$('#back').hidden=!sub;$('#menu').hidden=$('#tabs').hidden=sub;document.body.classList.toggle('nonav',sub);
   document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const ae=document.activeElement,on=ae&&view.contains(ae),atts=on?[...ae.attributes].filter(a=>a.name.startsWith('data-')):[],fid=on&&ae.id,pos=on&&ae.type==='text'?ae.selectionStart:null;
-  view.innerHTML=T[2]();if(tab==='settings')bindSettings();
+  view.innerHTML=T[2]();if(tab==='settings')bindSettings();if(APP.after)APP.after();
   const e=fid?document.getElementById(fid):atts.length?view.querySelector(atts.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('')):null;
   if(e){e.focus({preventScroll:true});if(pos!==null&&e.setSelectionRange)e.setSelectionRange(pos,pos)}}
 function go(t){say='';if(tab!=='settings')prev=tab;tab=t;render();scrollTo(0,0)}
@@ -49,7 +49,7 @@ function vSettings(){const m=APP.remind;return`<h2 class="sec">Theme</h2><div cl
   <label class="lz-card set"><span>Show the cat</span><input type="checkbox" class="lz-switch" id="cs" ${S.set.show?'checked':''}></label>
   ${m?`<h2 class="sec">Reminders</h2><label class="lz-card set"><span>${m[0]}<small>${m[1]}</small></span><input type="checkbox" class="lz-switch" id="eo" ${S.set.eve?'checked':''}></label><label class="lz-card set" ${S.set.eve?'':'hidden'} id="ew"><span style="flex:none">Time</span><input class="lz-input" id="et" type="time" value="${S.set.eve||m[2]}"></label>${NOTE}`:''}
   ${APP.backup===false?'':`<h2 class="sec">Backup</h2><p class="note" style="margin:0 2px 10px">Your data stays only on this phone. Save a backup before you change phones. Restoring replaces everything now in the app.</p><div class="act"><button class="lz-btn main" id="bs">Save backup</button><button class="lz-btn" id="br">Restore</button></div>`}
-  <h2 class="sec">About</h2><div class="lz-card set" style="cursor:default">${LOGO}<span>Made by Looper Zone<small>Free, no ads, no login. Version ${APP.version}</small></span></div><a class="lz-card set site" href="${SITE}" ${app?'':'target="_blank" rel="noopener"'}><span>More free apps<small>${SITE.replace(/^https:\/\/|\/$/g,'')}</small></span>${ic('M7 17L17 7M9 7h8v8')}</a>`}
+  <h2 class="sec">About</h2><div class="lz-card set" style="cursor:default">${LOGO}<span>Made by Looper Zone<small>Free, no ads, no login. Version ${APP.version}</small></span></div><a class="lz-card set site" href="${SITE}" ${app?'':'target="_blank" rel="noopener"'}><span>More free apps<small>${SITE.replace(/^https:\/\/|\/$/g,'')}</small></span>${ic('M7 17L17 7M9 7h8v8')}</a>${APP.about||''}`}
 function bindSettings(){
   $('#cn').oninput=e=>{S.set.cat=e.target.value.trim();save()};$('#cs').onchange=e=>{S.set.show=e.target.checked;save()};
   if($('#eo'))$('#eo').onchange=$('#et').onchange=()=>{const on=$('#eo').checked;S.set.eve=on?$('#et').value||APP.remind[2]:'';$('#ew').hidden=!on;save();if(on)ask()};
@@ -68,7 +68,7 @@ view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if(d.look){S.set.look=d.look;save();paint();render()}
   else if(APP.click)APP.click(d,b)});
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='new'?APP.add():go(b.dataset.tab)};
-$('#menu').onclick=()=>go('settings');$('#back').onclick=()=>{tab=prev;render();scrollTo(0,0)};
+$('#menu').onclick=()=>go('settings');$('#back').onclick=()=>{lzBack();scrollTo(0,0)};
 window.lzBack=()=>{if(dlg.open){closeD();return true}if(APP.back&&APP.back())return true;if(tab==='settings'){tab=prev;render();return true}const f=Object.keys(APP.tabs)[0];if(tab!==f){go(f);return true}return false};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||seen===today())return;seen=today();if(APP.start)APP.start();save();if(tab!=='settings'&&!dlg.open)render()});
 function boot(){S=EMPTY();try{const r=localStorage.getItem(APP.key);if(r)S=clean(JSON.parse(r))}catch(e){}
