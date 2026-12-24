@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Money</title>
+<meta name="description" content="Free spending tracker with a cat. No ads, no login, works offline.">
+<meta name="theme-color" content="#121314">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Money">
+<!--PWA-->
+<style>/*CSS*/</style></head><body>
+<header class="lz-wrap"><div class="top"><button class="lz-icon" id="back" aria-label="Back" hidden><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div><h1 id="ttl"></h1><p id="sum" aria-live="polite"></p></div><button class="lz-icon" id="menu" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></header>
+<main class="lz-wrap" id="view"></main>
+<nav id="tabs"><div>
+<button data-tab="money"><svg class="i" viewBox="0 0 24 24"><path d="M17 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3M4 6v12a2 2 0 0 0 2 2h12a1 1 0 0 0 1-1v-3M20 12v4h-4a2 2 0 0 1 0-4z"/></svg>Money</button>
+<button data-tab="month"><svg class="i" viewBox="0 0 24 24"><path d="M10 3.200A9 9 0 1 0 20.800 14a1 1 0 0 0-1-1H16a4.100 4.100 0 1 1-5-5V4a.900.900 0 0 0-1-.800M15 3.500A9 9 0 0 1 20.500 9H16a9 9 0 0 0-1-1z"/></svg>Month</button>
+<button id="new"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button></div></nav>
+<dialog class="lz-dialog" id="dlg"></dialog><div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>/*JS*/</script></body></html>

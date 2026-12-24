@@ -1,0 +1,8 @@
+preview.html
+.gradle/
+build/
+*.jks
+*.keystore
+*.apk
+__pycache__/
+signing/
