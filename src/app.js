@@ -29,9 +29,9 @@ function days(list){const by={};list.forEach(e=>(by[e.date]=by[e.date]||[]).push
 
 /* ---------- Money tab ---------- */
 function vMoney(){const now=ym===today().slice(0,7),l=inMonth(ym),o=sum(l,'out'),left=S.budget-o;
-  if(!S.entries.length)return stage(1,'Hi!',S.set.show?`I'm ${catName()}. Let's track your money.`:"Let's track your money.")+`<div class="empty"><h2>Add your first spend</h2><p>Tap one below. It takes about 5 seconds.</p><div class="chips two">${OUT.slice(0,6).map(c=>`<button class="lz-card" data-first="${c[0]}">${tile(c[2])}<span>${c[1]}</span></button>`).join('')}</div></div>`;
+  if(!S.entries.length)return stage(1,'Hi!',S.set.show?`I'm ${catName()}. Let's track your money.`:"Let's track your money.")+upCard()+`<div class="empty"><h2>Add your first spend</h2><p>Tap one below. It takes about 5 seconds.</p><div class="chips two">${OUT.slice(0,6).map(c=>`<button class="lz-card" data-first="${c[0]}">${tile(c[2])}<span>${c[1]}</span></button>`).join('')}</div></div>`;
   const f=q.trim().toLowerCase(),hit=f?S.entries.filter(e=>(e.note+' '+cat(e.type,e.cat)[1]).toLowerCase().includes(f)):[];
-  return stage(1,rs(o),S.budget&&now?(left>=0?`spent, ${rs(left)} left`:`spent, ${rs(-left)} over budget`):`spent in ${monthName(ym)}`)
+  return stage(1,rs(o),S.budget&&now?(left>=0?`spent, ${rs(left)} left`:`spent, ${rs(-left)} over budget`):`spent in ${monthName(ym)}`)+upCard()
   +`<div class="find"><input class="lz-input" id="q" type="text" maxlength="40" placeholder="Search all months" aria-label="Search" value="${esc(q)}" autocomplete="off" enterkeyhint="search">${q?`<button class="lz-icon" data-clear aria-label="Clear search">${CROSS}</button>`:icon('search')}</div>`
   +(f?(hit.length?`<p class="note" style="margin:12px 2px 0">${some(hit.length,'entry','entries')} found. Spent ${rs(sum(hit,'out'))}${sum(hit,'in')?', got '+rs(sum(hit,'in')):''}.</p>${days(hit.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,200))}`:'<p class="note" style="margin:16px 2px">Nothing found.</p>')
   :monthBar()+(l.length?days(l):`<p class="note" style="margin:16px 2px">Nothing added in ${monthName(ym)}.</p>`))}
@@ -90,7 +90,7 @@ function catList(id){const l=inMonth(ym).filter(e=>e.type==='out'&&(id==='?'?!ca
   dlg.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>entry(S.entries.find(e=>e.id===b.dataset.e)));
   if(own)sure($('#cx'),'Tap again. Its entries move to Other',()=>{S.cats=S.cats.filter(y=>y!==own);[...S.entries,...S.rep].forEach(e=>{if(e.cat===id)e.cat='other'});save();closeD();render()})}
 
-const APP={id:'money',key:'lz-money',name:'Money',version:'1.1',hold:'coin',lines:['Every rupee counts!','Small savings add up.'],
+const APP={id:'money',key:'lz-money',name:'Money',version:'1.2',hold:'coin',lines:['Every rupee counts!','Small savings add up.'],
   tabs:{money:['Money','What you spend and get',vMoney],month:['Month','',vMonth]},
   remind:['Evening reminder','Only on days you added nothing','21:00'],start:roll,add:()=>entry(),
   back(){if(q&&tab==='money'){q='';render();return true}return false},
