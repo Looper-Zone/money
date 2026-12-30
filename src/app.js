@@ -20,7 +20,7 @@ function clean(o){if(!o||!Array.isArray(o.entries)||(o.app&&o.app!=='money'))thr
 /* adds every monthly entry that has come due since the app was last open */
 function roll(){const t=today(),got=[];for(const r of S.rep)for(let n=0;r.next<=t&&n<240;n++){S.entries.push({id:uid(),type:r.type,amt:r.amt,cat:r.cat,note:r.note,date:r.next});got.push(r.note||cat(r.type,r.cat)[1]);r.next=nextOn(r.next,r.day)}
   if(got.length)toast(got.length===1?`${got[0]} added for this month`:`${got.length} monthly entries added`)}
-function alarms(){const t=today(),out=[];if(S.set.eve)for(let n=0;n<7;n++){const k=add(t,n);if(at(k,S.set.eve)<=Date.now()||S.entries.some(e=>e.date===k))continue;out.push({id:'eve_'+n,name:S.set.show?catName()+' says hi!':'Money',text:'Did you spend anything today? Add it in a few seconds.',at:at(k,S.set.eve)})}return out}
+function alarms(){const t=today(),out=[];if(S.set.eve)for(let n=0;n<31;n++){const k=add(t,n);if(at(k,S.set.eve)<=Date.now()||S.entries.some(e=>e.date===k))continue;out.push({id:'eve_'+n,name:S.set.show?catName()+' says hi!':'Money',text:'Did you spend anything today? Add it in a few seconds.',at:at(k,S.set.eve)})}return out}
 
 const inMonth=y=>S.entries.filter(e=>e.date.slice(0,7)===y),sum=(l,t)=>l.reduce((a,e)=>a+(e.type===t?e.amt:0),0);
 const monthBar=()=>`<div class="month"><button class="lz-icon" data-m="-1" aria-label="Previous month">${L}</button><h2>${monthName(ym)} ${ym.slice(0,4)}</h2><button class="lz-icon" data-m="1" aria-label="Next month" ${ym>=today().slice(0,7)?'disabled':''}>${R}</button></div>`;
@@ -90,7 +90,7 @@ function catList(id){const l=inMonth(ym).filter(e=>e.type==='out'&&(id==='?'?!ca
   dlg.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>entry(S.entries.find(e=>e.id===b.dataset.e)));
   if(own)sure($('#cx'),'Tap again. Its entries move to Other',()=>{S.cats=S.cats.filter(y=>y!==own);[...S.entries,...S.rep].forEach(e=>{if(e.cat===id)e.cat='other'});save();closeD();render()})}
 
-const APP={id:'money',key:'lz-money',name:'Money',version:'1.2',hold:'coin',lines:['Every rupee counts!','Small savings add up.'],
+const APP={id:'money',key:'lz-money',name:'Money',version:'1.3',hold:'coin',lines:['Every rupee counts!','Small savings add up.'],
   tabs:{money:['Money','What you spend and get',vMoney],month:['Month','',vMonth]},
   remind:['Evening reminder','Only on days you added nothing','21:00'],start:roll,add:()=>entry(),
   back(){if(q&&tab==='money'){q='';render();return true}return false},

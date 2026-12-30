@@ -57,7 +57,7 @@ function bindSettings(){if(APP.bindExtra)APP.bindExtra();if($('#uo'))$('#uo').on
   if($('#eo'))$('#eo').onchange=$('#et').onchange=()=>{const on=$('#eo').checked;S.set.eve=on?$('#et').value||APP.remind[2]:'';$('#ew').hidden=!on;save();if(on)ask()};
   if($('#bs')){$('#br').onclick=()=>$('#file').click();$('#bs').onclick=()=>saveText(APP.id+'-backup-'+today()+'.json',JSON.stringify({app:APP.id,...S}),'application/json')}}
 if($('#file'))$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{n=clean(JSON.parse(await f.text()))}catch(_){return toast(`That file is not a ${APP.name} backup.`)}
-  S=n;if(APP.start)APP.start();if(save())toast('Backup restored');paint();render()};
+  S=n;if(APP.start)APP.start();if(save())toast('Backup restored');paint();render();/* a new phone has not been asked yet */if(APP.remind&&S.set.eve)ask()};
 
 function openD(html,label,stay){const ae=dlg.open&&dlg.contains(document.activeElement)?document.activeElement:null,at=ae?[...ae.attributes].filter(a=>a.name.startsWith('data-')):[],y=stay?dlg.scrollTop:0;document.body.append($('#toast'));
   dlg.innerHTML=html;label?dlg.setAttribute('aria-label',label):dlg.removeAttribute('aria-label');if(!dlg.open)dlg.showModal();dlg.scrollTop=y;
